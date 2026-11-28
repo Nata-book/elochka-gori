@@ -8,7 +8,8 @@
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     font-family: 'Comic Sans MS', 'Segoe UI', Arial, sans-serif;
-    background: linear-gradient(180deg, #0b1a2e 0%, #1a2f4a 50%, #2a3f5a 100%);
+    /* Более надёжный и контрастный фон */
+    background: linear-gradient(180deg, #142a44 0%, #1e3b5c 50%, #2a4a6a 100%);
     height: 100dvh;
     width: 100vw;
     position: fixed;
@@ -21,7 +22,7 @@
     color: #fff;
   }
   .top-zone {
-    flex: 0 0 18%;
+    flex: 0 0 15%;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -36,11 +37,13 @@
     font-weight: bold;
     text-align: center;
     line-height: 1.2;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
   }
   .level-label {
     font-size: 15px;
     color: #a0b8d0;
     margin-top: 4px;
+    font-weight: bold;
   }
   .game-field {
     flex: 1;
@@ -51,10 +54,11 @@
     align-items: center;
     justify-content: center;
     padding: 10px;
+    background: rgba(0, 0, 0, 0.15); /* Легкий затемняющий фон для поля */
   }
   .question-card {
-    background: rgba(255,255,255,0.08);
-    border: 3px solid #3a5a7a;
+    background: rgba(255,255,255,0.1);
+    border: 3px solid #4a6a8a;
     border-radius: 24px;
     padding: 16px 24px;
     display: flex;
@@ -62,17 +66,20 @@
     align-items: center;
     margin-bottom: 16px;
     min-width: 180px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
   }
   .question-emoji {
     font-size: 80px;
     line-height: 1;
     margin-bottom: 8px;
+    text-shadow: 0 4px 8px rgba(0,0,0,0.5);
   }
   .question-text {
     font-size: 18px;
-    color: #e0e8f0;
+    color: #fff;
     text-align: center;
     font-weight: bold;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
   }
   .options {
     display: flex;
@@ -82,26 +89,28 @@
     max-width: 360px;
   }
   .option-btn {
-    background: rgba(255,255,255,0.1);
-    border: 3px solid #4a6a8a;
+    background: rgba(0, 0, 0, 0.4); /* Тёмный фон, чтобы текст читался */
+    border: 3px solid #5a7a9a;
     border-radius: 16px;
     padding: 14px 16px;
     font-size: 18px;
     font-family: inherit;
     font-weight: bold;
-    color: #e0e8f0;
+    color: #ffffff;
     cursor: pointer;
     transition: background 0.2s ease, border-color 0.2s ease;
     text-align: center;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
   }
   .option-btn:active { transform: scale(0.97); }
   .option-btn.correct {
-    background: rgba(46, 139, 87, 0.4);
+    background: rgba(46, 139, 87, 0.6);
     border-color: #2e8b57;
     color: #fff;
   }
   .option-btn.wrong {
-    background: rgba(220, 80, 80, 0.3);
+    background: rgba(220, 80, 80, 0.5);
     border-color: #dc5050;
     color: #fff;
   }
@@ -110,24 +119,24 @@
     opacity: 0.6;
   }
   .bottom-zone {
-    flex: 0 0 20%;
+    flex: 0 0 18%; /* Уменьшили, чтобы ёлка не уезжала */
     display: flex;
-    align-items: flex-end;
+    align-items: center; /* Выравниваем по центру по вертикали */
     justify-content: space-between;
     width: 100%;
-    padding: 0 16px 16px;
+    padding: 0 16px 10px;
     z-index: 10;
   }
   .tree-container {
     position: relative;
-    width: 80px;
-    height: 120px;
+    width: 60px; /* Уменьшили ёлку */
+    height: 90px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: flex-end;
   }
-  .tree-svg { width: 80px; height: 120px; }
+  .tree-svg { width: 60px; height: 90px; }
   /* Огоньки на ёлке (скрыты по умолчанию) */
   .tree-light { opacity: 0; transition: opacity 0.5s ease; }
   .tree-light.on { opacity: 1; }
@@ -160,7 +169,7 @@
   .overlay {
     position: fixed;
     top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(10, 25, 45, 0.97);
+    background: rgba(15, 30, 50, 0.97);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -178,15 +187,16 @@
   }
   .overlay .big-tree { font-size: 80px; margin-bottom: 12px; }
   .overlay .overlay-title {
-    font-size: 24px;
+    font-size: 26px;
     color: #fff;
     font-weight: bold;
     line-height: 1.3;
     margin-bottom: 16px;
     max-width: 320px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
   }
   .overlay .overlay-sub {
-    font-size: 16px;
+    font-size: 17px;
     color: #a0b8d0;
     margin-bottom: 20px;
     max-width: 300px;
@@ -202,8 +212,8 @@
     margin-top: 6px;
   }
   .action-btn {
-    padding: 14px 24px;
-    font-size: 19px;
+    padding: 16px 32px;
+    font-size: 20px;
     font-family: inherit;
     font-weight: bold;
     background: #2e8b57;
@@ -387,14 +397,12 @@
     osc.stop(t + duration + 0.05);
   }
   
-  // Правильный ответ — звон
   function soundCorrect() {
     playTone(1046, 0.2, 0.12, 'sine');
     setTimeout(() => playTone(1318, 0.2, 0.1, 'sine'), 100);
     setTimeout(() => playTone(1568, 0.3, 0.08, 'sine'), 200);
   }
   
-  // Неправильный ответ — звон бьющегося стекла
   function soundWrong() {
     playTone(3000, 0.1, 0.2, 'square');
     setTimeout(() => playTone(2500, 0.15, 0.15, 'square'), 50);
@@ -402,7 +410,6 @@
     setTimeout(() => playTone(1200, 0.3, 0.08, 'sawtooth'), 150);
   }
 
-  // ====== Загрузка вопроса ======
   function loadQuestion() {
     answered = false;
     const level = LEVELS[currentLevel];
@@ -439,7 +446,6 @@
       soundCorrect();
       stars++;
       totalStars++;
-      // Зажигаем случайный огонёк
       const lights = document.querySelectorAll('.tree-light');
       const unlit = Array.from(lights).filter(l => !l.classList.contains('on'));
       if (unlit.length > 0) {
@@ -481,7 +487,6 @@
     levelLabel.textContent = LEVELS[currentLevel].name;
     levelOverlay.classList.remove('show');
     
-    // Сбрасываем огоньки при старте нового уровня
     document.querySelectorAll('.tree-light').forEach(l => l.classList.remove('on'));
     
     loadQuestion();
@@ -506,7 +511,6 @@
     if (currentLevel < LEVELS.length - 1) {
       startLevel(currentLevel + 1);
     } else {
-      // Финал — зажигаем все огоньки
       document.querySelectorAll('.tree-light').forEach(l => l.classList.add('on'));
       finalOverlay.classList.add('show');
     }

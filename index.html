@@ -8,7 +8,6 @@
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     font-family: 'Comic Sans MS', 'Segoe UI', Arial, sans-serif;
-    /* Более надёжный и контрастный фон */
     background: linear-gradient(180deg, #142a44 0%, #1e3b5c 50%, #2a4a6a 100%);
     height: 100dvh;
     width: 100vw;
@@ -54,7 +53,7 @@
     align-items: center;
     justify-content: center;
     padding: 10px;
-    background: rgba(0, 0, 0, 0.15); /* Легкий затемняющий фон для поля */
+    background: rgba(0, 0, 0, 0.15);
   }
   .question-card {
     background: rgba(255,255,255,0.1);
@@ -89,7 +88,7 @@
     max-width: 360px;
   }
   .option-btn {
-    background: rgba(0, 0, 0, 0.4); /* Тёмный фон, чтобы текст читался */
+    background: rgba(0, 0, 0, 0.4);
     border: 3px solid #5a7a9a;
     border-radius: 16px;
     padding: 14px 16px;
@@ -119,9 +118,9 @@
     opacity: 0.6;
   }
   .bottom-zone {
-    flex: 0 0 18%; /* Уменьшили, чтобы ёлка не уезжала */
+    flex: 0 0 18%;
     display: flex;
-    align-items: center; /* Выравниваем по центру по вертикали */
+    align-items: center;
     justify-content: space-between;
     width: 100%;
     padding: 0 16px 10px;
@@ -129,7 +128,7 @@
   }
   .tree-container {
     position: relative;
-    width: 60px; /* Уменьшили ёлку */
+    width: 60px;
     height: 90px;
     display: flex;
     flex-direction: column;
@@ -137,7 +136,6 @@
     justify-content: flex-end;
   }
   .tree-svg { width: 60px; height: 90px; }
-  /* Огоньки на ёлке (скрыты по умолчанию) */
   .tree-light { opacity: 0; transition: opacity 0.5s ease; }
   .tree-light.on { opacity: 1; }
   
@@ -232,6 +230,29 @@
     box-shadow: none;
   }
   .action-btn.secondary:active { transform: scale(0.96); }
+
+  /* --- Стили для фейерверка --- */
+  #fireworks-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 250;
+    overflow: hidden;
+  }
+  .firework-particle {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: shoot 1s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  }
+  @keyframes shoot {
+    0% { transform: translate(0, 0) scale(1.2); opacity: 1; }
+    100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+  }
 </style>
 </head>
 <body>
@@ -252,14 +273,10 @@
   <div class="bottom-zone">
     <div class="tree-container">
       <svg class="tree-svg" viewBox="0 0 80 120">
-        <!-- Ствол -->
         <rect x="36" y="100" width="8" height="20" fill="#5a3a1a"/>
-        <!-- Ярусы ёлки (без огоньков) -->
         <polygon points="40,10 15,50 65,50" fill="#1a5a2a" stroke="#2e8b57" stroke-width="2"/>
         <polygon points="40,35 10,80 70,80" fill="#1a5a2a" stroke="#2e8b57" stroke-width="2"/>
         <polygon points="40,60 5,110 75,110" fill="#1a5a2a" stroke="#2e8b57" stroke-width="2"/>
-        
-        <!-- Огоньки (скрыты по умолчанию) -->
         <g id="treeLights">
           <circle class="tree-light" cx="40" cy="15" r="3" fill="#f5c542"/>
           <circle class="tree-light" cx="30" cy="30" r="3" fill="#f5c542"/>
@@ -304,15 +321,18 @@
     <button class="action-btn" id="restartBtn">Начать сначала</button>
   </div>
 
+  <!-- Контейнер для фейерверка -->
+  <div id="fireworks-container"></div>
+
 <script>
-  // ====== Вопросы (эмодзи) ======
+  // ====== Вопросы ======
   const LEVELS = [
     {
       name: 'Уровень 1',
       questions: [
         { emoji: '🪞', name: 'Зеркало', correct: 'Снежная королева', wrong: ['Щелкунчик', 'Морозко'] },
-        { emoji: '🥜', name: 'Орех', correct: 'Щелкунчик', wrong: ['Двенадцать месяцев', 'Рукавичка'] },
-        { emoji: '🌷', name: 'Подснежники', correct: 'Двенадцать месяцев', wrong: ['Морозко', 'Два Мороза'] },
+        { emoji: '🌰', name: 'Орех', correct: 'Щелкунчик', wrong: ['Двенадцать месяцев', 'Рукавичка'] },
+        { emoji: '💮', name: 'Подснежники', correct: 'Двенадцать месяцев', wrong: ['Морозко', 'Два Мороза'] },
         { emoji: '🔥', name: 'Печка', correct: 'По щучьему велению', wrong: ['Мороз Иванович', 'Заюшкина избушка'] },
         { emoji: '🧤', name: 'Рукавица', correct: 'Рукавичка', wrong: ['Зимовье зверей', 'Лисичка-сестричка'] },
         { emoji: '🦌', name: 'Копытце', correct: 'Серебряное копытце', wrong: ['Два Мороза', 'Мороз Иванович'] },
@@ -340,7 +360,7 @@
     {
       name: 'Уровень 3',
       questions: [
-        { emoji: '👠', name: 'Башмачок', correct: 'Щелкунчик', wrong: ['Снежная королева', 'Зимняя сказка'] },
+        { emoji: '👞', name: 'Башмачок', correct: 'Щелкунчик', wrong: ['Снежная королева', 'Зимняя сказка'] },
         { emoji: '🌹', name: 'Роза', correct: 'Снежная королева', wrong: ['Госпожа Метелица', 'Двенадцать месяцев'] },
         { emoji: '🔥', name: 'Костёр', correct: 'Двенадцать месяцев', wrong: ['Морозко', 'Два Мороза'] },
         { emoji: '🐺', name: 'Волк', correct: 'Зимовье зверей', wrong: ['Лисичка-сестричка', 'Рукавичка'] },
@@ -410,6 +430,52 @@
     setTimeout(() => playTone(1200, 0.3, 0.08, 'sawtooth'), 150);
   }
 
+  // ====== Фейерверк ======
+  function createFirework(x, y, colors = ['#f5c542', '#ff6060', '#60ff60', '#6060ff', '#ffffff', '#ff60ff', '#60ffff']) {
+    const container = document.getElementById('fireworks-container');
+    const particleCount = 25;
+
+    for (let i = 0; i < particleCount; i++) {
+      const particle = document.createElement('div');
+      particle.className = 'firework-particle';
+      
+      particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+      // Свечение
+      particle.style.boxShadow = `0 0 8px ${particle.style.backgroundColor}`;
+      
+      const angle = Math.random() * Math.PI * 2;
+      const distance = 40 + Math.random() * 120;
+      const tx = Math.cos(angle) * distance;
+      const ty = Math.sin(angle) * distance;
+      
+      particle.style.setProperty('--tx', `${tx}px`);
+      particle.style.setProperty('--ty', `${ty}px`);
+      
+      particle.style.left = `${x}px`;
+      particle.style.top = `${y}px`;
+      
+      container.appendChild(particle);
+      
+      setTimeout(() => {
+        if (particle.parentNode) particle.parentNode.removeChild(particle);
+      }, 1100);
+    }
+  }
+
+  function launchFinaleFireworks() {
+    let delay = 0;
+    // 6 залпов в разных местах экрана
+    for (let i = 0; i < 6; i++) {
+      setTimeout(() => {
+        const x = window.innerWidth * (0.2 + Math.random() * 0.6);
+        const y = window.innerHeight * (0.1 + Math.random() * 0.5);
+        createFirework(x, y);
+      }, delay);
+      delay += 350;
+    }
+  }
+
+  // ====== Логика игры ======
   function loadQuestion() {
     answered = false;
     const level = LEVELS[currentLevel];
@@ -444,6 +510,11 @@
     if (chosen === correct) {
       btn.classList.add('correct');
       soundCorrect();
+      
+      // Маленький салют прямо над кнопкой при правильном ответе
+      const rect = btn.getBoundingClientRect();
+      createFirework(rect.left + rect.width / 2, rect.top + rect.height / 2, ['#f5c542', '#ffffff', '#2e8b57']);
+
       stars++;
       totalStars++;
       const lights = document.querySelectorAll('.tree-light');
@@ -497,6 +568,7 @@
     totalStars = 0;
     startOverlay.classList.remove('show');
     finalOverlay.classList.remove('show');
+    document.getElementById('fireworks-container').innerHTML = ''; // Очищаем фейерверк при перезапуске
     startLevel(0);
   }
 
@@ -511,8 +583,13 @@
     if (currentLevel < LEVELS.length - 1) {
       startLevel(currentLevel + 1);
     } else {
+      // ФИНАЛ
       document.querySelectorAll('.tree-light').forEach(l => l.classList.add('on'));
       finalOverlay.classList.add('show');
+      
+      // Запускаем фейерверк
+      launchFinaleFireworks();
+      setTimeout(launchFinaleFireworks, 2500);
     }
   });
 

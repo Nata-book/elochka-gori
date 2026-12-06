@@ -4,82 +4,189 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Зажги ёлку: зимние сказки</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --bg-top: #091326;
+    --bg-mid: #13294b;
+    --bg-bot: #1e4172;
+    --glass-bg: rgba(255, 255, 255, 0.11);
+    --glass-border: rgba(255, 255, 255, 0.24);
+    --gold: #ffd166;
+    --gold-glow: rgba(255, 209, 102, 0.65);
+    --emerald: #10b981;
+    --emerald-dark: #059669;
+    --coral: #ef4444;
+    --text-main: #ffffff;
+    --text-muted: #cbd5e1;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
-    font-family: 'Comic Sans MS', 'Segoe UI', Arial, sans-serif;
-    background: linear-gradient(180deg, #142a44 0%, #1e3b5c 50%, #2a4a6a 100%);
+    font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: radial-gradient(circle at 50% 15%, #1d3c6e 0%, #0d1d38 55%, #071021 100%);
     height: 100dvh;
     width: 100vw;
     position: fixed;
-    top: 0; left: 0;
+    top: 0;
+    left: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     overflow: hidden;
     user-select: none;
-    color: #fff;
+    color: var(--text-main);
   }
+
+  /* Встроенный векторный фон (зимний ночной лес, луна и сугробы) */
+  .scene-bg {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* Слой падающего снега */
+  #snow-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* Основной контейнер */
+  .app-shell {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 480px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: env(safe-area-inset-top, 12px) 16px env(safe-area-inset-bottom, 12px);
+  }
+
+  /* Верхняя зона */
   .top-zone {
-    flex: 0 0 15%;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    width: 100%;
-    padding: 10px;
-    z-index: 10;
+    padding-top: 8px;
+    gap: 8px;
   }
+
+  .header-pills {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pill {
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+
+  .pill.progress-pill {
+    color: #e2e8f0;
+  }
+
   .task {
-    font-size: 22px;
-    color: #fff;
-    font-weight: bold;
+    font-size: 24px;
+    font-weight: 900;
     text-align: center;
     line-height: 1.2;
-    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    text-shadow: 0 3px 12px rgba(0, 0, 0, 0.55);
   }
-  .level-label {
-    font-size: 15px;
-    color: #a0b8d0;
-    margin-top: 4px;
-    font-weight: bold;
-  }
+
+  /* Центральная игровая зона */
   .game-field {
     flex: 1;
-    width: 100%;
-    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 10px;
-    background: rgba(0, 0, 0, 0.15);
+    gap: 16px;
+    width: 100%;
+    padding: 8px 0;
   }
+
   .question-card {
-    background: rgba(255,255,255,0.1);
-    border: 3px solid #4a6a8a;
-    border-radius: 24px;
-    padding: 16px 24px;
+    width: 100%;
+    max-width: 340px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1.5px solid var(--glass-border);
+    border-radius: 28px;
+    padding: 20px 24px 18px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    margin-bottom: 16px;
-    min-width: 180px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    animation: cardPop 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .question-emoji {
-    font-size: 80px;
-    line-height: 1;
-    margin-bottom: 8px;
-    text-shadow: 0 4px 8px rgba(0,0,0,0.5);
+
+  @keyframes cardPop {
+    0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
   }
+
+  .illustration-box {
+    width: 112px;
+    height: 112px;
+    border-radius: 24px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 75%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+    box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.12);
+    animation: floatItem 3.5s ease-in-out infinite;
+  }
+
+  .illustration-box svg {
+    width: 86px;
+    height: 86px;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+  }
+
+  @keyframes floatItem {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+
   .question-text {
-    font-size: 18px;
+    font-size: 21px;
+    font-weight: 800;
     color: #fff;
     text-align: center;
-    font-weight: bold;
-    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    letter-spacing: 0.2px;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
   }
+
+  /* Варианты ответов */
   .options {
     display: flex;
     flex-direction: column;
@@ -87,160 +194,238 @@
     width: 100%;
     max-width: 360px;
   }
+
   .option-btn {
-    background: rgba(0, 0, 0, 0.4);
-    border: 3px solid #5a7a9a;
-    border-radius: 16px;
-    padding: 14px 16px;
-    font-size: 18px;
+    background: rgba(15, 27, 51, 0.68);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 2px solid rgba(148, 197, 255, 0.28);
+    border-radius: 18px;
+    padding: 14px 18px;
+    font-size: 17px;
     font-family: inherit;
-    font-weight: bold;
+    font-weight: 800;
     color: #ffffff;
     cursor: pointer;
-    transition: background 0.2s ease, border-color 0.2s ease;
+    transition: transform 0.15s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     text-align: center;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
-    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-  }
-  .option-btn:active { transform: scale(0.97); }
-  .option-btn.correct {
-    background: rgba(46, 139, 87, 0.6);
-    border-color: #2e8b57;
-    color: #fff;
-  }
-  .option-btn.wrong {
-    background: rgba(220, 80, 80, 0.5);
-    border-color: #dc5050;
-    color: #fff;
-  }
-  .option-btn.disabled {
-    pointer-events: none;
-    opacity: 0.6;
-  }
-  .bottom-zone {
-    flex: 0 0 18%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    padding: 0 16px 10px;
-    z-index: 10;
-  }
-  .tree-container {
-    position: relative;
-    width: 60px;
-    height: 90px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
-  }
-  .tree-svg { width: 60px; height: 90px; }
-  .tree-light { opacity: 0; transition: opacity 0.5s ease; }
-  .tree-light.on { opacity: 1; }
-  
-  .stars-display {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    max-width: 140px;
-    align-items: center;
-    justify-content: flex-end;
-  }
-  .star-icon {
-    font-size: 22px;
-    color: #f5c542;
-    opacity: 0;
-    transform: scale(0.5);
-    transition: opacity 0.3s ease, transform 0.3s ease;
-  }
-  .star-icon.show {
-    opacity: 1;
-    transform: scale(1);
-  }
-  .star-icon.empty {
-    color: #4a6a8a;
-    opacity: 1;
-    transform: scale(1);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
   }
 
+  .option-btn:hover:not(.disabled) {
+    background: rgba(30, 58, 108, 0.85);
+    border-color: rgba(255, 209, 102, 0.65);
+    transform: translateY(-1px);
+  }
+
+  .option-btn:active:not(.disabled) {
+    transform: scale(0.97);
+  }
+
+  .option-btn.correct {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    border-color: #6ee7b7;
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.55);
+  }
+
+  .option-btn.wrong {
+    background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+    border-color: #fca5a5;
+    box-shadow: 0 0 18px rgba(239, 68, 68, 0.45);
+  }
+
+  .option-btn.disabled {
+    pointer-events: none;
+    opacity: 0.72;
+  }
+
+  .option-btn.correct.disabled,
+  .option-btn.wrong.disabled {
+    opacity: 1;
+  }
+
+  /* Нижняя панель с ёлкой и прогрессом звёзд */
+  .bottom-zone {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    width: 100%;
+    padding: 4px 6px 6px;
+    gap: 12px;
+  }
+
+  .tree-widget {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(10, 20, 40, 0.55);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 20px;
+    padding: 6px 14px 6px 10px;
+  }
+
+  .tree-svg {
+    width: 54px;
+    height: 76px;
+    overflow: visible;
+  }
+
+  .tree-light {
+    opacity: 0.15;
+    transform-origin: center;
+    transition: opacity 0.4s ease, filter 0.4s ease;
+  }
+
+  .tree-light.on {
+    opacity: 1;
+    filter: drop-shadow(0 0 5px #ffd166);
+  }
+
+  .tree-top-star {
+    opacity: 0.25;
+    transition: opacity 0.5s ease, filter 0.5s ease;
+  }
+
+  .tree-top-star.on {
+    opacity: 1;
+    filter: drop-shadow(0 0 8px #ffd166);
+  }
+
+  .stars-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .stars-count-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  .stars-count-value {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--gold);
+  }
+
+  .stars-dots {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+    background: rgba(10, 20, 40, 0.55);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 10px 12px;
+    border-radius: 18px;
+  }
+
+  .star-dot {
+    width: 14px;
+    height: 14px;
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .star-dot.lit {
+    transform: scale(1.2);
+    filter: drop-shadow(0 0 5px rgba(255, 209, 102, 0.8));
+  }
+
+  /* Оверлеи (Старт / Уровень / Финал) */
   .overlay {
     position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(15, 30, 50, 0.97);
+    inset: 0;
+    background: rgba(7, 15, 32, 0.86);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    padding: 24px;
     text-align: center;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.4s ease;
+    transition: opacity 0.35s ease;
     z-index: 200;
   }
+
   .overlay.show {
     opacity: 1;
     pointer-events: auto;
   }
-  .overlay .big-tree { font-size: 80px; margin-bottom: 12px; }
-  .overlay .overlay-title {
+
+  .overlay-card {
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+    border: 1.5px solid rgba(255, 255, 255, 0.24);
+    border-radius: 32px;
+    padding: 32px 26px;
+    max-width: 380px;
+    width: 100%;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .hero-illustration {
+    width: 130px;
+    height: 140px;
+    margin-bottom: 14px;
+    filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.4));
+  }
+
+  .overlay-title {
     font-size: 26px;
     color: #fff;
-    font-weight: bold;
-    line-height: 1.3;
-    margin-bottom: 16px;
-    max-width: 320px;
-    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    font-weight: 900;
+    line-height: 1.25;
+    margin-bottom: 10px;
   }
-  .overlay .overlay-sub {
-    font-size: 17px;
-    color: #a0b8d0;
-    margin-bottom: 20px;
-    max-width: 300px;
-    line-height: 1.4;
+
+  .overlay-sub {
+    font-size: 16px;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    line-height: 1.45;
+    font-weight: 600;
   }
-  .btn-group {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: nowrap;
-    gap: 10px;
-    justify-content: center;
-    align-items: center;
-    margin-top: 6px;
-  }
+
   .action-btn {
-    padding: 16px 32px;
-    font-size: 20px;
+    width: 100%;
+    padding: 16px 28px;
+    font-size: 19px;
     font-family: inherit;
-    font-weight: bold;
-    background: #2e8b57;
+    font-weight: 900;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
     color: #fff;
     border: none;
     border-radius: 18px;
     cursor: pointer;
-    box-shadow: 0 4px 12px rgba(46,139,87,0.4);
-    white-space: nowrap;
+    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    transition: transform 0.15s ease, filter 0.2s ease;
   }
-  .action-btn:active { transform: scale(0.96); }
-  .action-btn.secondary {
-    background: transparent;
-    color: #a0b8d0;
-    border: 2px solid #4a6a8a;
-    box-shadow: none;
-  }
-  .action-btn.secondary:active { transform: scale(0.96); }
 
-  /* --- Стили для фейерверка --- */
+  .action-btn:hover {
+    filter: brightness(1.06);
+  }
+
+  .action-btn:active {
+    transform: scale(0.97);
+  }
+
+  /* Фейерверк */
   #fireworks-container {
     position: fixed;
-    top: 0; left: 0;
-    width: 100vw;
-    height: 100vh;
+    inset: 0;
     pointer-events: none;
     z-index: 250;
     overflow: hidden;
   }
+
   .firework-particle {
     position: absolute;
     width: 8px;
@@ -249,132 +434,439 @@
     pointer-events: none;
     animation: shoot 1s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
   }
+
   @keyframes shoot {
     0% { transform: translate(0, 0) scale(1.2); opacity: 1; }
     100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+  }
+
+  @media (max-height: 640px) {
+    .illustration-box { width: 84px; height: 84px; margin-bottom: 8px; }
+    .illustration-box svg { width: 64px; height: 64px; }
+    .question-card { padding: 14px 18px; }
+    .option-btn { padding: 11px 14px; font-size: 16px; }
+    .task { font-size: 20px; }
   }
 </style>
 </head>
 <body>
 
-  <div class="top-zone">
-    <div class="task">Из какой это сказки?</div>
-    <div class="level-label" id="levelLabel">Уровень 1</div>
-  </div>
+  <!-- Встроенный векторный фон: ночное небо, луна, созвездия и заснеженные ели -->
+  <svg class="scene-bg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#fff8d6" stop-opacity="0.45"/>
+        <stop offset="55%" stop-color="#93c5fd" stop-opacity="0.12"/>
+        <stop offset="100%" stop-color="#0d1d38" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#173159"/>
+        <stop offset="100%" stop-color="#0f2240"/>
+      </linearGradient>
+      <linearGradient id="hillNear" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#1e4273"/>
+        <stop offset="100%" stop-color="#102544"/>
+      </linearGradient>
+    </defs>
 
-  <div class="game-field">
-    <div class="question-card">
-      <div class="question-emoji" id="questionEmoji"></div>
-      <div class="question-text" id="questionText"></div>
+    <!-- Сияние луны -->
+    <circle cx="1140" cy="170" r="220" fill="url(#moonGlow)"/>
+    <circle cx="1140" cy="170" r="46" fill="#fef3c7" opacity="0.92"/>
+    <circle cx="1156" cy="158" r="40" fill="#17325c"/>
+
+    <!-- Фоновые звёзды -->
+    <g fill="#ffffff" opacity="0.65">
+      <circle cx="180" cy="120" r="2.2"/>
+      <circle cx="340" cy="80" r="1.6"/>
+      <circle cx="520" cy="150" r="2.5"/>
+      <circle cx="710" cy="75" r="1.8"/>
+      <circle cx="890" cy="140" r="2"/>
+      <circle cx="1290" cy="95" r="2.4"/>
+      <circle cx="250" cy="240" r="1.5"/>
+      <circle cx="980" cy="250" r="1.8"/>
+    </g>
+
+    <!-- Дальние сугробы и лес -->
+    <path d="M0,710 Q360,640 720,700 T1440,670 L1440,900 L0,900 Z" fill="url(#hillFar)"/>
+    <g fill="#0c1c36" opacity="0.75">
+      <polygon points="110,695 140,610 170,695"/>
+      <polygon points="155,700 195,585 235,700"/>
+      <polygon points="1220,685 1255,595 1290,685"/>
+      <polygon points="1275,680 1320,565 1365,680"/>
+    </g>
+
+    <!-- Ближние сугробы -->
+    <path d="M0,770 Q420,720 840,775 T1440,745 L1440,900 L0,900 Z" fill="url(#hillNear)"/>
+  </svg>
+
+  <!-- Анимированный снег -->
+  <canvas id="snow-canvas"></canvas>
+
+  <div class="app-shell">
+    <div class="top-zone">
+      <div class="header-pills">
+        <div class="pill" id="levelLabel">Уровень 1</div>
+        <div class="pill progress-pill" id="questionCounter">1 / 10</div>
+      </div>
+      <div class="task">Из какой это сказки?</div>
     </div>
-    <div class="options" id="optionsContainer"></div>
-  </div>
 
-  <div class="bottom-zone">
-    <div class="tree-container">
-      <svg class="tree-svg" viewBox="0 0 80 120">
-        <rect x="36" y="100" width="8" height="20" fill="#5a3a1a"/>
-        <polygon points="40,10 15,50 65,50" fill="#1a5a2a" stroke="#2e8b57" stroke-width="2"/>
-        <polygon points="40,35 10,80 70,80" fill="#1a5a2a" stroke="#2e8b57" stroke-width="2"/>
-        <polygon points="40,60 5,110 75,110" fill="#1a5a2a" stroke="#2e8b57" stroke-width="2"/>
-        <g id="treeLights">
-          <circle class="tree-light" cx="40" cy="15" r="3" fill="#f5c542"/>
-          <circle class="tree-light" cx="30" cy="30" r="3" fill="#f5c542"/>
-          <circle class="tree-light" cx="50" cy="30" r="3" fill="#f5c542"/>
-          <circle class="tree-light" cx="20" cy="45" r="3" fill="#f5c542"/>
-          <circle class="tree-light" cx="60" cy="45" r="3" fill="#f5c542"/>
-          <circle class="tree-light" cx="40" cy="50" r="3" fill="#f5c542"/>
-          <circle class="tree-light" cx="25" cy="65" r="3" fill="#f5c542"/>
-          <circle class="tree-light" cx="55" cy="65" r="3" fill="#f5c542"/>
-          <circle class="tree-light" cx="15" cy="80" r="3" fill="#f5c542"/>
-          <circle class="tree-light" cx="65" cy="80" r="3" fill="#f5c542"/>
-          <circle class="tree-light" cx="40" cy="75" r="3" fill="#f5c542"/>
-          <circle class="tree-light" cx="10" cy="100" r="3" fill="#f5c542"/>
-          <circle class="tree-light" cx="70" cy="100" r="3" fill="#f5c542"/>
-          <circle class="tree-light" cx="30" cy="95" r="3" fill="#f5c542"/>
-          <circle class="tree-light" cx="50" cy="95" r="3" fill="#f5c542"/>
-        </g>
-      </svg>
+    <div class="game-field">
+      <div class="question-card" id="questionCard">
+        <div class="illustration-box" id="questionIllustration"></div>
+        <div class="question-text" id="questionText"></div>
+      </div>
+      <div class="options" id="optionsContainer"></div>
     </div>
-    <div class="stars-display" id="starsDisplay"></div>
+
+    <div class="bottom-zone">
+      <div class="tree-widget">
+        <svg class="tree-svg" viewBox="0 0 80 115">
+          <rect x="35" y="96" width="10" height="18" rx="2" fill="#78350f"/>
+          <polygon points="40,62 6,100 74,100" fill="#065f46" stroke="#10b981" stroke-width="1.5" stroke-linejoin="round"/>
+          <polygon points="40,38 12,74 68,74" fill="#047857" stroke="#34d399" stroke-width="1.5" stroke-linejoin="round"/>
+          <polygon points="40,16 18,48 62,48" fill="#059669" stroke="#6ee7b7" stroke-width="1.5" stroke-linejoin="round"/>
+          <!-- Макушка-звезда -->
+          <polygon id="treeTopStar" class="tree-top-star" points="40,2 43,10 51,10 45,15 47,23 40,18 33,23 35,15 29,10 37,10" fill="#ffd166"/>
+          <!-- Огоньки гирлянды (10 шт. на уровень) -->
+          <g id="treeLights">
+            <circle class="tree-light" cx="40" cy="28" r="3.5" fill="#ffd166"/>
+            <circle class="tree-light" cx="30" cy="40" r="3.5" fill="#ff6b6b"/>
+            <circle class="tree-light" cx="50" cy="40" r="3.5" fill="#60a5fa"/>
+            <circle class="tree-light" cx="24" cy="60" r="3.5" fill="#ffd166"/>
+            <circle class="tree-light" cx="40" cy="56" r="3.5" fill="#f472b6"/>
+            <circle class="tree-light" cx="56" cy="60" r="3.5" fill="#ffd166"/>
+            <circle class="tree-light" cx="18" cy="86" r="3.5" fill="#60a5fa"/>
+            <circle class="tree-light" cx="33" cy="82" r="3.5" fill="#ffd166"/>
+            <circle class="tree-light" cx="48" cy="85" r="3.5" fill="#ff6b6b"/>
+            <circle class="tree-light" cx="62" cy="88" r="3.5" fill="#ffd166"/>
+          </g>
+        </svg>
+        <div class="stars-info">
+          <span class="stars-count-label">Огоньки</span>
+          <span class="stars-count-value" id="starsCountText">0 / 10</span>
+        </div>
+      </div>
+
+      <div class="stars-dots" id="starsDisplay"></div>
+    </div>
   </div>
 
+  <!-- Стартовый экран -->
   <div class="overlay show" id="startOverlay">
-    <div class="big-tree">🌲</div>
-    <div class="overlay-title">Зажги ёлку!</div>
-    <div class="overlay-sub">Угадай, из какой сказки предмет, и зажги звезду на ёлке</div>
-    <button class="action-btn" id="startBtn">Начать</button>
+    <div class="overlay-card">
+      <svg class="hero-illustration" viewBox="0 0 120 130">
+        <circle cx="60" cy="65" r="54" fill="rgba(255,209,102,0.12)"/>
+        <rect x="53" y="104" width="14" height="20" rx="3" fill="#78350f"/>
+        <polygon points="60,64 14,108 106,108" fill="#065f46" stroke="#34d399" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="60,40 22,80 98,80" fill="#047857" stroke="#34d399" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="60,18 30,52 90,52" fill="#059669" stroke="#6ee7b7" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="60,4 64,14 75,14 66,20 69,30 60,24 51,30 54,20 45,14 56,14" fill="#ffd166"/>
+        <circle cx="48" cy="42" r="4" fill="#ff6b6b"/>
+        <circle cx="70" cy="45" r="4" fill="#ffd166"/>
+        <circle cx="40" cy="68" r="4.5" fill="#60a5fa"/>
+        <circle cx="62" cy="64" r="4.5" fill="#f472b6"/>
+        <circle cx="80" cy="70" r="4.5" fill="#ffd166"/>
+        <circle cx="32" cy="96" r="5" fill="#ffd166"/>
+        <circle cx="55" cy="92" r="5" fill="#ff6b6b"/>
+        <circle cx="78" cy="95" r="5" fill="#60a5fa"/>
+      </svg>
+      <div class="overlay-title">Зажги ёлку!</div>
+      <div class="overlay-sub">Угадай, из какой зимней сказки предмет, и зажги все огоньки на новогодней ёлке</div>
+      <button class="action-btn" id="startBtn">Начать игру</button>
+    </div>
   </div>
 
+  <!-- Экран завершения уровня -->
   <div class="overlay" id="levelOverlay">
-    <div class="big-tree">🌲✨</div>
-    <div class="overlay-title" id="levelOverlayTitle">Уровень пройден!</div>
-    <div class="overlay-sub" id="levelOverlaySub">Ты зажёг 10 звёзд</div>
-    <div class="btn-group">
+    <div class="overlay-card">
+      <svg class="hero-illustration" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="50" fill="rgba(255,209,102,0.16)"/>
+        <polygon points="60,14 72,44 104,46 79,66 87,98 60,80 33,98 41,66 16,46 48,44" fill="#ffd166" stroke="#fef3c7" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="30" cy="24" r="3" fill="#ffffff"/>
+        <circle cx="92" cy="26" r="3.5" fill="#6ee7b7"/>
+        <circle cx="96" cy="86" r="3" fill="#ffd166"/>
+      </svg>
+      <div class="overlay-title" id="levelOverlayTitle">Уровень пройден!</div>
+      <div class="overlay-sub" id="levelOverlaySub">Ты зажёг 10 огоньков</div>
       <button class="action-btn" id="nextLevelBtn">Дальше</button>
     </div>
   </div>
 
+  <!-- Финальный экран -->
   <div class="overlay" id="finalOverlay">
-    <div class="big-tree">🎄🌟</div>
-    <div class="overlay-title">Ёлочка, гори!<br>Теперь точно можно встречать Новый год!</div>
-    <button class="action-btn" id="restartBtn">Начать сначала</button>
+    <div class="overlay-card">
+      <svg class="hero-illustration" viewBox="0 0 120 130">
+        <circle cx="60" cy="65" r="56" fill="rgba(255,209,102,0.22)"/>
+        <rect x="53" y="104" width="14" height="20" rx="3" fill="#78350f"/>
+        <polygon points="60,64 14,108 106,108" fill="#059669" stroke="#6ee7b7" stroke-width="2.5" stroke-linejoin="round"/>
+        <polygon points="60,40 22,80 98,80" fill="#10b981" stroke="#a7f3d0" stroke-width="2.5" stroke-linejoin="round"/>
+        <polygon points="60,18 30,52 90,52" fill="#34d399" stroke="#ecfdf5" stroke-width="2.5" stroke-linejoin="round"/>
+        <polygon points="60,2 65,14 78,14 68,22 72,34 60,26 48,34 52,22 42,14 55,14" fill="#ffd166"/>
+        <circle cx="48" cy="42" r="5" fill="#ff6b6b"/>
+        <circle cx="70" cy="45" r="5" fill="#ffd166"/>
+        <circle cx="40" cy="68" r="5.5" fill="#60a5fa"/>
+        <circle cx="62" cy="64" r="5.5" fill="#f472b6"/>
+        <circle cx="80" cy="70" r="5.5" fill="#ffd166"/>
+        <circle cx="32" cy="96" r="6" fill="#ffd166"/>
+        <circle cx="55" cy="92" r="6" fill="#ff6b6b"/>
+        <circle cx="78" cy="95" r="6" fill="#60a5fa"/>
+      </svg>
+      <div class="overlay-title">Ёлочка, гори!<br>Теперь точно можно встречать Новый год!</div>
+      <div class="overlay-sub" id="finalStatsSub">Все зимние сказки разгаданы!</div>
+      <button class="action-btn" id="restartBtn">Начать сначала</button>
+    </div>
   </div>
 
-  <!-- Контейнер для фейерверка -->
   <div id="fireworks-container"></div>
 
 <script>
-  // ====== Вопросы ======
+  /* Встроенные векторные иллюстрации (SVG) для всех 30 предметов */
+  const ICONS = {
+    mirror: `<svg viewBox="0 0 100 100">
+      <ellipse cx="50" cy="40" rx="26" ry="32" fill="#bae6fd" stroke="#fbbf24" stroke-width="5"/>
+      <path d="M36,24 L54,50 M44,20 L60,44" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+      <rect x="46" y="71" width="8" height="22" rx="4" fill="#d97706"/>
+      <circle cx="50" cy="72" r="5" fill="#fbbf24"/>
+    </svg>`,
+    nut: `<svg viewBox="0 0 100 100">
+      <path d="M50,18 C72,18 82,38 78,62 C75,78 62,86 50,86 C38,86 25,78 22,62 C18,38 28,18 50,18 Z" fill="#b45309" stroke="#78350f" stroke-width="3"/>
+      <path d="M50,18 L50,86" stroke="#78350f" stroke-width="2.5"/>
+      <path d="M36,28 C32,45 32,62 38,76 M64,28 C68,45 68,62 62,76" stroke="#d97706" stroke-width="2.5" fill="none"/>
+      <path d="M46,18 L50,11 L54,18" fill="#78350f"/>
+    </svg>`,
+    snowdrop: `<svg viewBox="0 0 100 100">
+      <path d="M52,88 Q46,55 62,36" stroke="#22c55e" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M52,86 Q34,68 32,50 Q46,62 52,82" fill="#16a34a"/>
+      <path d="M54,86 Q70,68 72,52 Q58,64 54,82" fill="#22c55e"/>
+      <path d="M62,36 C52,42 48,56 54,64 C58,60 62,62 64,66 C68,62 72,60 76,64 C80,54 74,40 62,36 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+      <ellipse cx="62" cy="36" rx="5" ry="4" fill="#16a34a"/>
+    </svg>`,
+    stove: `<svg viewBox="0 0 100 100">
+      <rect x="24" y="42" width="52" height="44" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
+      <rect x="36" y="14" width="22" height="28" fill="#f1f5f9" stroke="#94a3b8" stroke-width="3"/>
+      <path d="M38,60 C38,50 62,50 62,60 L62,86 L38,86 Z" fill="#1e293b"/>
+      <path d="M50,62 C55,68 57,76 50,82 C43,76 45,68 50,62 Z" fill="#f97316"/>
+      <path d="M50,69 C53,73 54,78 50,81 C46,78 47,73 50,69 Z" fill="#facc15"/>
+    </svg>`,
+    mitten: `<svg viewBox="0 0 100 100">
+      <path d="M36,30 C36,16 64,16 64,30 L64,74 L36,74 Z" fill="#ef4444" stroke="#b91c1c" stroke-width="3"/>
+      <path d="M64,46 L76,38 C82,35 86,42 81,48 L64,62 Z" fill="#ef4444" stroke="#b91c1c" stroke-width="3"/>
+      <rect x="32" y="70" width="36" height="14" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+      <circle cx="50" cy="42" r="5" fill="#ffd166"/>
+    </svg>`,
+    hoof: `<svg viewBox="0 0 100 100">
+      <path d="M40,14 L60,14 L64,56 L36,56 Z" fill="#d97706"/>
+      <path d="M34,56 L66,56 L70,82 C70,86 56,88 50,82 C44,88 30,86 30,82 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2.5"/>
+      <path d="M50,64 L50,82" stroke="#64748b" stroke-width="2.5"/>
+      <polygon points="24,28 27,34 33,34 28,38 30,44 24,40 18,44 20,38 15,34 21,34" fill="#ffd166"/>
+      <polygon points="78,44 80,48 84,48 81,51 82,55 78,52 74,55 75,51 72,48 76,48" fill="#60a5fa"/>
+    </svg>`,
+    featherbed: `<svg viewBox="0 0 100 100">
+      <path d="M18,56 C18,40 82,40 82,56 C86,72 78,80 50,80 C22,80 14,72 18,56 Z" fill="#f8fafc" stroke="#93c5fd" stroke-width="3"/>
+      <path d="M24,58 Q50,66 76,58" stroke="#bfdbfe" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M34,34 Q44,20 56,28 Q46,36 34,34 Z" fill="#ffffff"/>
+      <path d="M62,26 Q72,16 80,24 Q70,30 62,26 Z" fill="#e0f2fe"/>
+    </svg>`,
+    ring: `<svg viewBox="0 0 100 100">
+      <circle cx="50" cy="58" r="24" fill="none" stroke="#fbbf24" stroke-width="8"/>
+      <circle cx="50" cy="58" r="24" fill="none" stroke="#fef08a" stroke-width="2"/>
+      <polygon points="50,18 62,30 50,38 38,30" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>
+    </svg>`,
+    sleigh: `<svg viewBox="0 0 100 100">
+      <path d="M22,42 L44,42 L52,58 L78,58 L82,68 L26,68 Z" fill="#dc2626" stroke="#991b1b" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M16,78 L82,78 C90,78 92,70 86,66" fill="none" stroke="#fbbf24" stroke-width="4.5" stroke-linecap="round"/>
+      <line x1="34" y1="68" x2="34" y2="78" stroke="#fbbf24" stroke-width="4"/>
+      <line x1="68" y1="68" x2="68" y2="78" stroke="#fbbf24" stroke-width="4"/>
+    </svg>`,
+    pies: `<svg viewBox="0 0 100 100">
+      <ellipse cx="50" cy="76" rx="36" ry="10" fill="#cbd5e1"/>
+      <ellipse cx="38" cy="66" rx="18" ry="10" transform="rotate(-12 38 66)" fill="#d97706" stroke="#92400e" stroke-width="2"/>
+      <ellipse cx="62" cy="66" rx="18" ry="10" transform="rotate(12 62 66)" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
+      <ellipse cx="50" cy="54" rx="19" ry="10" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>
+    </svg>`,
+    pike: `<svg viewBox="0 0 100 100">
+      <path d="M16,52 C32,34 62,34 80,50 C62,66 32,66 16,52 Z" fill="#10b981" stroke="#047857" stroke-width="3"/>
+      <polygon points="78,50 92,36 88,50 92,64" fill="#059669"/>
+      <polygon points="46,38 56,28 58,39" fill="#34d399"/>
+      <circle cx="28" cy="49" r="3.5" fill="#fef08a"/>
+      <circle cx="28" cy="49" r="1.5" fill="#0f172a"/>
+    </svg>`,
+    hut: `<svg viewBox="0 0 100 100">
+      <rect x="28" y="48" width="44" height="36" rx="3" fill="#d97706" stroke="#78350f" stroke-width="2.5"/>
+      <polygon points="20,50 50,20 80,50" fill="#f8fafc" stroke="#93c5fd" stroke-width="3" stroke-linejoin="round"/>
+      <rect x="42" y="56" width="16" height="16" rx="2" fill="#fef08a" stroke="#78350f" stroke-width="2.5"/>
+      <line x1="50" y1="56" x2="50" y2="72" stroke="#78350f" stroke-width="2"/>
+    </svg>`,
+    foxtail: `<svg viewBox="0 0 100 100">
+      <path d="M24,76 C18,50 38,24 72,22 C82,36 74,68 44,80 C34,84 26,82 24,76 Z" fill="#f97316" stroke="#c2410c" stroke-width="2.5"/>
+      <path d="M56,24 C64,22 70,22 72,22 C76,28 76,36 72,44 C64,42 58,34 56,24 Z" fill="#ffffff"/>
+    </svg>`,
+    furcoat: `<svg viewBox="0 0 100 100">
+      <path d="M36,22 L64,22 L82,56 L72,62 L64,46 L66,84 L34,84 L36,46 L28,62 L18,56 Z" fill="#2563eb" stroke="#1e40af" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M38,22 Q50,34 62,22" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+      <line x1="50" y1="30" x2="50" y2="84" stroke="#f8fafc" stroke-width="4"/>
+    </svg>`,
+    appletree: `<svg viewBox="0 0 100 100">
+      <rect x="45" y="62" width="10" height="24" rx="2" fill="#78350f"/>
+      <circle cx="50" cy="44" r="26" fill="#16a34a"/>
+      <circle cx="34" cy="48" r="16" fill="#22c55e"/>
+      <circle cx="66" cy="48" r="16" fill="#22c55e"/>
+      <circle cx="42" cy="36" r="4.5" fill="#ef4444"/>
+      <circle cx="60" cy="42" r="4.5" fill="#ef4444"/>
+      <circle cx="48" cy="54" r="4.5" fill="#ef4444"/>
+    </svg>`,
+    snowflake: `<svg viewBox="0 0 100 100">
+      <g stroke="#bae6fd" stroke-width="4.5" stroke-linecap="round">
+        <line x1="50" y1="14" x2="50" y2="86"/>
+        <line x1="19" y1="32" x2="81" y2="68"/>
+        <line x1="81" y1="32" x2="19" y2="68"/>
+        <path d="M42,24 L50,32 L58,24 M42,76 L50,68 L58,76"/>
+        <path d="M26,44 L36,42 L34,32 M66,68 L64,58 L74,56"/>
+        <path d="M74,44 L64,42 L66,32 M34,68 L36,58 L26,56"/>
+      </g>
+      <circle cx="50" cy="50" r="6" fill="#ffffff"/>
+    </svg>`,
+    bull: `<svg viewBox="0 0 100 100">
+      <path d="M26,34 C16,24 22,14 34,24" fill="none" stroke="#fef3c7" stroke-width="5" stroke-linecap="round"/>
+      <path d="M74,34 C84,24 78,14 66,24" fill="none" stroke="#fef3c7" stroke-width="5" stroke-linecap="round"/>
+      <rect x="30" y="30" width="40" height="44" rx="16" fill="#78350f"/>
+      <ellipse cx="50" cy="64" rx="16" ry="11" fill="#f59e0b"/>
+      <circle cx="40" cy="46" r="3" fill="#ffffff"/>
+      <circle cx="60" cy="46" r="3" fill="#ffffff"/>
+      <circle cx="44" cy="64" r="2.2" fill="#451a03"/>
+      <circle cx="56" cy="64" r="2.2" fill="#451a03"/>
+    </svg>`,
+    scythe: `<svg viewBox="0 0 100 100">
+      <line x1="68" y1="18" x2="46" y2="86" stroke="#b45309" stroke-width="5" stroke-linecap="round"/>
+      <line x1="48" y1="54" x2="62" y2="58" stroke="#b45309" stroke-width="4" stroke-linecap="round"/>
+      <path d="M68,20 C44,14 24,24 18,40 C32,30 48,28 66,30 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+    </svg>`,
+    pitch: `<svg viewBox="0 0 100 100">
+      <path d="M32,42 L68,42 L74,78 C74,84 64,86 50,86 C36,86 26,84 26,78 Z" fill="#d97706" stroke="#78350f" stroke-width="2.5"/>
+      <ellipse cx="50" cy="42" rx="18" ry="6" fill="#1e293b"/>
+      <path d="M36,44 C36,54 42,56 42,46 C46,58 54,58 56,45" fill="#0f172a"/>
+    </svg>`,
+    bucket: `<svg viewBox="0 0 100 100">
+      <path d="M28,36 L72,36 L66,82 L34,82 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M28,36 C28,16 72,16 72,36" fill="none" stroke="#cbd5e1" stroke-width="3.5"/>
+      <ellipse cx="50" cy="36" rx="22" ry="5" fill="#bae6fd"/>
+    </svg>`,
+    shoe: `<svg viewBox="0 0 100 100">
+      <path d="M24,42 L38,42 L44,62 L78,66 C84,68 84,76 76,78 L24,78 Z" fill="#ec4899" stroke="#be185d" stroke-width="2.5" stroke-linejoin="round"/>
+      <rect x="24" y="78" width="12" height="10" fill="#be185d"/>
+      <circle cx="64" cy="64" r="5" fill="#ffd166"/>
+    </svg>`,
+    rose: `<svg viewBox="0 0 100 100">
+      <line x1="50" y1="54" x2="50" y2="88" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/>
+      <path d="M50,70 Q34,64 32,74 Q42,78 50,72" fill="#22c55e"/>
+      <circle cx="50" cy="38" r="20" fill="#e11d48"/>
+      <path d="M38,36 C38,26 62,26 62,36 C62,46 42,46 42,36 C42,30 56,30 56,36" fill="none" stroke="#fda4af" stroke-width="3" stroke-linecap="round"/>
+    </svg>`,
+    bonfire: `<svg viewBox="0 0 100 100">
+      <line x1="26" y1="82" x2="74" y2="72" stroke="#78350f" stroke-width="7" stroke-linecap="round"/>
+      <line x1="74" y1="82" x2="26" y2="72" stroke="#92400e" stroke-width="7" stroke-linecap="round"/>
+      <path d="M50,20 C68,38 72,58 50,74 C28,58 32,38 50,20 Z" fill="#f97316"/>
+      <path d="M50,36 C60,48 62,62 50,72 C38,62 40,48 50,36 Z" fill="#facc15"/>
+    </svg>`,
+    wolf: `<svg viewBox="0 0 100 100">
+      <polygon points="28,42 32,18 46,34" fill="#64748b"/>
+      <polygon points="72,42 68,18 54,34" fill="#64748b"/>
+      <path d="M26,44 C26,30 74,30 74,44 L64,76 L50,84 L36,76 Z" fill="#94a3b8"/>
+      <polygon points="38,56 62,56 50,84" fill="#e2e8f0"/>
+      <circle cx="40" cy="48" r="3" fill="#fef08a"/>
+      <circle cx="60" cy="48" r="3" fill="#fef08a"/>
+      <circle cx="50" cy="74" r="4" fill="#0f172a"/>
+    </svg>`,
+    gem: `<svg viewBox="0 0 100 100">
+      <polygon points="34,24 66,24 84,44 50,84 16,44" fill="#10b981" stroke="#a7f3d0" stroke-width="2.5" stroke-linejoin="round"/>
+      <polygon points="34,24 66,24 58,44 42,44" fill="#34d399"/>
+      <polygon points="42,44 58,44 50,84" fill="#059669"/>
+    </svg>`,
+    firewood: `<svg viewBox="0 0 100 100">
+      <rect x="22" y="58" width="44" height="16" rx="6" fill="#92400e"/>
+      <circle cx="66" cy="66" r="8" fill="#fde68a" stroke="#78350f" stroke-width="2"/>
+      <rect x="34" y="42" width="44" height="16" rx="6" fill="#78350f"/>
+      <circle cx="34" cy="50" r="8" fill="#fde68a" stroke="#78350f" stroke-width="2"/>
+      <rect x="26" y="26" width="44" height="16" rx="6" fill="#b45309"/>
+      <circle cx="70" cy="34" r="8" fill="#fde68a" stroke="#78350f" stroke-width="2"/>
+    </svg>`,
+    bear: `<svg viewBox="0 0 100 100">
+      <circle cx="30" cy="30" r="11" fill="#78350f"/>
+      <circle cx="70" cy="30" r="11" fill="#78350f"/>
+      <circle cx="50" cy="54" r="30" fill="#92400e"/>
+      <ellipse cx="50" cy="62" rx="14" ry="11" fill="#fde68a"/>
+      <circle cx="40" cy="48" r="3" fill="#0f172a"/>
+      <circle cx="60" cy="48" r="3" fill="#0f172a"/>
+      <ellipse cx="50" cy="58" rx="5" ry="3.5" fill="#1e293b"/>
+    </svg>`,
+    ice: `<svg viewBox="0 0 100 100">
+      <polygon points="24,34 62,22 80,44 74,76 34,82 18,60" fill="#7dd3fc" stroke="#e0f2fe" stroke-width="3" stroke-linejoin="round"/>
+      <polyline points="24,34 48,48 80,44" fill="none" stroke="#e0f2fe" stroke-width="2.5"/>
+      <line x1="48" y1="48" x2="34" y2="82" stroke="#e0f2fe" stroke-width="2.5"/>
+    </svg>`,
+    gold: `<svg viewBox="0 0 100 100">
+      <circle cx="40" cy="66" r="16" fill="#f59e0b" stroke="#fef08a" stroke-width="2.5"/>
+      <circle cx="62" cy="62" r="16" fill="#fbbf24" stroke="#fef08a" stroke-width="2.5"/>
+      <circle cx="50" cy="42" r="16" fill="#facc15" stroke="#ffffff" stroke-width="2.5"/>
+      <polygon points="50,33 52,39 58,39 53,43 55,49 50,45 45,49 47,43 42,39 48,39" fill="#fef08a"/>
+    </svg>`,
+    hedgehog: `<svg viewBox="0 0 100 100">
+      <path d="M22,68 C20,38 56,28 74,52 L84,64 L68,72 L22,68 Z" fill="#475569"/>
+      <path d="M58,48 L84,64 L64,72 C56,72 52,60 58,48 Z" fill="#fde68a"/>
+      <circle cx="84" cy="64" r="3.5" fill="#0f172a"/>
+      <circle cx="68" cy="58" r="2.5" fill="#0f172a"/>
+    </svg>`
+  };
+
   const LEVELS = [
     {
       name: 'Уровень 1',
       questions: [
-        { emoji: '🪞', name: 'Зеркало', correct: 'Снежная королева', wrong: ['Щелкунчик', 'Морозко'] },
-        { emoji: '🌰', name: 'Орех', correct: 'Щелкунчик', wrong: ['Двенадцать месяцев', 'Рукавичка'] },
-        { emoji: '💮', name: 'Подснежники', correct: 'Двенадцать месяцев', wrong: ['Морозко', 'Два Мороза'] },
-        { emoji: '🔥', name: 'Печка', correct: 'По щучьему велению', wrong: ['Мороз Иванович', 'Заюшкина избушка'] },
-        { emoji: '🧤', name: 'Рукавица', correct: 'Рукавичка', wrong: ['Зимовье зверей', 'Лисичка-сестричка'] },
-        { emoji: '🦌', name: 'Копытце', correct: 'Серебряное копытце', wrong: ['Два Мороза', 'Мороз Иванович'] },
-        { emoji: '🪶', name: 'Перина', correct: 'Госпожа Метелица', wrong: ['Снежная королева', 'Зимняя сказка'] },
-        { emoji: '💍', name: 'Кольцо', correct: 'Двенадцать месяцев', wrong: ['Щелкунчик', 'Морозко'] },
-        { emoji: '🛷', name: 'Сани', correct: 'Снежная королева', wrong: ['Два Мороза', 'По щучьему велению'] },
-        { emoji: '🥧', name: 'Пирожки', correct: 'Мороз Иванович', wrong: ['Госпожа Метелица', 'Рукавичка'] }
+        { icon: 'mirror', name: 'Зеркало', correct: 'Снежная королева', wrong: ['Щелкунчик', 'Морозко'] },
+        { icon: 'nut', name: 'Орех', correct: 'Щелкунчик', wrong: ['Двенадцать месяцев', 'Рукавичка'] },
+        { icon: 'snowdrop', name: 'Подснежники', correct: 'Двенадцать месяцев', wrong: ['Морозко', 'Два Мороза'] },
+        { icon: 'stove', name: 'Печка', correct: 'По щучьему велению', wrong: ['Мороз Иванович', 'Заюшкина избушка'] },
+        { icon: 'mitten', name: 'Рукавица', correct: 'Рукавичка', wrong: ['Зимовье зверей', 'Лисичка-сестричка'] },
+        { icon: 'hoof', name: 'Копытце', correct: 'Серебряное копытце', wrong: ['Два Мороза', 'Мороз Иванович'] },
+        { icon: 'featherbed', name: 'Перина', correct: 'Госпожа Метелица', wrong: ['Снежная королева', 'Зимняя сказка'] },
+        { icon: 'ring', name: 'Кольцо', correct: 'Двенадцать месяцев', wrong: ['Щелкунчик', 'Морозко'] },
+        { icon: 'sleigh', name: 'Сани', correct: 'Снежная королева', wrong: ['Два Мороза', 'По щучьему велению'] },
+        { icon: 'pies', name: 'Пирожки', correct: 'Мороз Иванович', wrong: ['Госпожа Метелица', 'Рукавичка'] }
       ]
     },
     {
       name: 'Уровень 2',
       questions: [
-        { emoji: '🐟', name: 'Щука', correct: 'По щучьему велению', wrong: ['Лисичка-сестричка', 'Зимовье зверей'] },
-        { emoji: '🏠', name: 'Избушка', correct: 'Заюшкина избушка', wrong: ['Зимовье зверей', 'Рукавичка'] },
-        { emoji: '🦊', name: 'Хвост', correct: 'Лисичка-сестричка и серый волк', wrong: ['Рукавичка', 'Заюшкина избушка'] },
-        { emoji: '🧥', name: 'Шуба', correct: 'Два Мороза', wrong: ['Морозко', 'Мороз Иванович'] },
-        { emoji: '🍎', name: 'Яблоня', correct: 'Мороз Иванович', wrong: ['Госпожа Метелица', 'Двенадцать месяцев'] },
-        { emoji: '❄️', name: 'Снежинка', correct: 'Зимняя сказка', wrong: ['Снежная королева', 'Двенадцать месяцев'] },
-        { emoji: '🐂', name: 'Бык', correct: 'Зимовье зверей', wrong: ['Рукавичка', 'Заюшкина избушка'] },
-        { emoji: '🔪', name: 'Коса', correct: 'Заюшкина избушка', wrong: ['Лисичка-сестричка', 'Два Мороза'] },
-        { emoji: '🍯', name: 'Смола', correct: 'Госпожа Метелица', wrong: ['Мороз Иванович', 'Серебряное копытце'] },
-        { emoji: '🪣', name: 'Ведро', correct: 'По щучьему велению', wrong: ['Морозко', 'Два Мороза'] }
+        { icon: 'pike', name: 'Щука', correct: 'По щучьему велению', wrong: ['Лисичка-сестричка', 'Зимовье зверей'] },
+        { icon: 'hut', name: 'Избушка', correct: 'Заюшкина избушка', wrong: ['Зимовье зверей', 'Рукавичка'] },
+        { icon: 'foxtail', name: 'Хвост', correct: 'Лисичка-сестричка и серый волк', wrong: ['Рукавичка', 'Заюшкина избушка'] },
+        { icon: 'furcoat', name: 'Шуба', correct: 'Два Мороза', wrong: ['Морозко', 'Мороз Иванович'] },
+        { icon: 'appletree', name: 'Яблоня', correct: 'Мороз Иванович', wrong: ['Госпожа Метелица', 'Двенадцать месяцев'] },
+        { icon: 'snowflake', name: 'Снежинка', correct: 'Зимняя сказка', wrong: ['Снежная королева', 'Двенадцать месяцев'] },
+        { icon: 'bull', name: 'Бык', correct: 'Зимовье зверей', wrong: ['Рукавичка', 'Заюшкина избушка'] },
+        { icon: 'scythe', name: 'Коса', correct: 'Заюшкина избушка', wrong: ['Лисичка-сестричка', 'Два Мороза'] },
+        { icon: 'pitch', name: 'Смола', correct: 'Госпожа Метелица', wrong: ['Мороз Иванович', 'Серебряное копытце'] },
+        { icon: 'bucket', name: 'Ведро', correct: 'По щучьему велению', wrong: ['Морозко', 'Два Мороза'] }
       ]
     },
     {
       name: 'Уровень 3',
       questions: [
-        { emoji: '👞', name: 'Башмачок', correct: 'Щелкунчик', wrong: ['Снежная королева', 'Зимняя сказка'] },
-        { emoji: '🌹', name: 'Роза', correct: 'Снежная королева', wrong: ['Госпожа Метелица', 'Двенадцать месяцев'] },
-        { emoji: '🔥', name: 'Костёр', correct: 'Двенадцать месяцев', wrong: ['Морозко', 'Два Мороза'] },
-        { emoji: '🐺', name: 'Волк', correct: 'Зимовье зверей', wrong: ['Лисичка-сестричка', 'Рукавичка'] },
-        { emoji: '💎', name: 'Камень', correct: 'Серебряное копытце', wrong: ['Мороз Иванович', 'Госпожа Метелица'] },
-        { emoji: '🪵', name: 'Дрова', correct: 'Два Мороза', wrong: ['Морозко', 'По щучьему велению'] },
-        { emoji: '🐻', name: 'Медведь', correct: 'Рукавичка', wrong: ['Зимовье зверей', 'Заюшкина избушка'] },
-        { emoji: '🧊', name: 'Лёд', correct: 'Заюшкина избушка', wrong: ['Снежная королева', 'Зимняя сказка'] },
-        { emoji: '💰', name: 'Золото', correct: 'Госпожа Метелица', wrong: ['Мороз Иванович', 'Серебряное копытце'] },
-        { emoji: '🦔', name: 'Ёжик', correct: 'Зимняя сказка', wrong: ['Рукавичка', 'Зимовье зверей'] }
+        { icon: 'shoe', name: 'Башмачок', correct: 'Щелкунчик', wrong: ['Снежная королева', 'Зимняя сказка'] },
+        { icon: 'rose', name: 'Роза', correct: 'Снежная королева', wrong: ['Госпожа Метелица', 'Двенадцать месяцев'] },
+        { icon: 'bonfire', name: 'Костёр', correct: 'Двенадцать месяцев', wrong: ['Морозко', 'Два Мороза'] },
+        { icon: 'wolf', name: 'Волк', correct: 'Зимовье зверей', wrong: ['Лисичка-сестричка', 'Рукавичка'] },
+        { icon: 'gem', name: 'Камень', correct: 'Серебряное копытце', wrong: ['Мороз Иванович', 'Госпожа Метелица'] },
+        { icon: 'firewood', name: 'Дрова', correct: 'Два Мороза', wrong: ['Морозко', 'По щучьему велению'] },
+        { icon: 'bear', name: 'Медведь', correct: 'Рукавичка', wrong: ['Зимовье зверей', 'Заюшкина избушка'] },
+        { icon: 'ice', name: 'Лёд', correct: 'Заюшкина избушка', wrong: ['Снежная королева', 'Зимняя сказка'] },
+        { icon: 'gold', name: 'Золото', correct: 'Госпожа Метелица', wrong: ['Мороз Иванович', 'Серебряное копытце'] },
+        { icon: 'hedgehog', name: 'Ёжик', correct: 'Зимняя сказка', wrong: ['Рукавичка', 'Зимовье зверей'] }
       ]
     }
   ];
 
-  // ====== Состояние ======
   let currentLevel = 0;
   let currentQuestion = 0;
   let stars = 0;
@@ -382,24 +874,63 @@
   let answered = false;
 
   const levelLabel = document.getElementById('levelLabel');
-  const questionEmoji = document.getElementById('questionEmoji');
+  const questionCounter = document.getElementById('questionCounter');
+  const questionCard = document.getElementById('questionCard');
+  const questionIllustration = document.getElementById('questionIllustration');
   const questionText = document.getElementById('questionText');
   const optionsContainer = document.getElementById('optionsContainer');
   const starsDisplay = document.getElementById('starsDisplay');
+  const starsCountText = document.getElementById('starsCountText');
+  const treeTopStar = document.getElementById('treeTopStar');
   const startOverlay = document.getElementById('startOverlay');
   const levelOverlay = document.getElementById('levelOverlay');
   const levelOverlayTitle = document.getElementById('levelOverlayTitle');
   const levelOverlaySub = document.getElementById('levelOverlaySub');
   const finalOverlay = document.getElementById('finalOverlay');
+  const finalStatsSub = document.getElementById('finalStatsSub');
   const startBtn = document.getElementById('startBtn');
   const nextLevelBtn = document.getElementById('nextLevelBtn');
   const restartBtn = document.getElementById('restartBtn');
 
+  /* Инициализация индикаторов-звёзд (10 слотов) */
+  function initStarDots() {
+    starsDisplay.innerHTML = '';
+    for (let i = 0; i < 10; i++) {
+      const dot = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      dot.setAttribute('viewBox', '0 0 24 24');
+      dot.classList.add('star-dot');
+      dot.innerHTML = '<polygon points="12,2 15,9 22,9 16.5,14 18.5,21 12,17 5.5,21 7.5,14 2,9 9,9" fill="rgba(255,255,255,0.2)"/>';
+      starsDisplay.appendChild(dot);
+    }
+  }
+
+  function updateStarsUI() {
+    starsCountText.textContent = `${stars} / 10`;
+    const dots = starsDisplay.querySelectorAll('.star-dot');
+    dots.forEach((dot, idx) => {
+      const poly = dot.querySelector('polygon');
+      if (idx < stars) {
+        dot.classList.add('lit');
+        poly.setAttribute('fill', '#ffd166');
+      } else {
+        dot.classList.remove('lit');
+        poly.setAttribute('fill', 'rgba(255,255,255,0.2)');
+      }
+    });
+    if (stars >= 10) {
+      treeTopStar.classList.add('on');
+    } else {
+      treeTopStar.classList.remove('on');
+    }
+  }
+
+  /* Звуковой движок */
   let audioCtx = null;
   function initAudio() {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
   }
+
   function playTone(freq, duration, volume = 0.15, type = 'sine') {
     if (!audioCtx) return;
     if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -416,80 +947,76 @@
     osc.start(t);
     osc.stop(t + duration + 0.05);
   }
-  
+
   function soundCorrect() {
     playTone(1046, 0.2, 0.12, 'sine');
     setTimeout(() => playTone(1318, 0.2, 0.1, 'sine'), 100);
     setTimeout(() => playTone(1568, 0.3, 0.08, 'sine'), 200);
   }
-  
+
   function soundWrong() {
-    playTone(3000, 0.1, 0.2, 'square');
-    setTimeout(() => playTone(2500, 0.15, 0.15, 'square'), 50);
-    setTimeout(() => playTone(1800, 0.2, 0.1, 'square'), 100);
-    setTimeout(() => playTone(1200, 0.3, 0.08, 'sawtooth'), 150);
+    playTone(300, 0.12, 0.14, 'triangle');
+    setTimeout(() => playTone(220, 0.22, 0.12, 'triangle'), 90);
   }
 
-  // ====== Фейерверк ======
-  function createFirework(x, y, colors = ['#f5c542', '#ff6060', '#60ff60', '#6060ff', '#ffffff', '#ff60ff', '#60ffff']) {
+  /* Фейерверк */
+  function createFirework(x, y, colors = ['#ffd166', '#ff6b6b', '#34d399', '#60a5fa', '#ffffff', '#f472b6']) {
     const container = document.getElementById('fireworks-container');
-    const particleCount = 25;
+    const particleCount = 26;
 
     for (let i = 0; i < particleCount; i++) {
       const particle = document.createElement('div');
       particle.className = 'firework-particle';
-      
-      particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-      // Свечение
-      particle.style.boxShadow = `0 0 8px ${particle.style.backgroundColor}`;
-      
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      particle.style.backgroundColor = color;
+      particle.style.boxShadow = `0 0 8px ${color}`;
+
       const angle = Math.random() * Math.PI * 2;
-      const distance = 40 + Math.random() * 120;
-      const tx = Math.cos(angle) * distance;
-      const ty = Math.sin(angle) * distance;
-      
-      particle.style.setProperty('--tx', `${tx}px`);
-      particle.style.setProperty('--ty', `${ty}px`);
-      
+      const distance = 45 + Math.random() * 125;
+      particle.style.setProperty('--tx', `${Math.cos(angle) * distance}px`);
+      particle.style.setProperty('--ty', `${Math.sin(angle) * distance}px`);
       particle.style.left = `${x}px`;
       particle.style.top = `${y}px`;
-      
+
       container.appendChild(particle);
-      
-      setTimeout(() => {
-        if (particle.parentNode) particle.parentNode.removeChild(particle);
-      }, 1100);
+      setTimeout(() => particle.remove(), 1100);
     }
   }
 
   function launchFinaleFireworks() {
     let delay = 0;
-    // 6 залпов в разных местах экрана
     for (let i = 0; i < 6; i++) {
       setTimeout(() => {
         const x = window.innerWidth * (0.2 + Math.random() * 0.6);
-        const y = window.innerHeight * (0.1 + Math.random() * 0.5);
+        const y = window.innerHeight * (0.12 + Math.random() * 0.45);
         createFirework(x, y);
       }, delay);
       delay += 350;
     }
   }
 
-  // ====== Логика игры ======
+  /* Загрузка вопроса */
   function loadQuestion() {
     answered = false;
     const level = LEVELS[currentLevel];
     const q = level.questions[currentQuestion];
-    
-    questionEmoji.textContent = q.emoji;
+
+    questionCounter.textContent = `${currentQuestion + 1} / ${level.questions.length}`;
+
+    /* Перезапуск плавной анимации карточки */
+    questionCard.style.animation = 'none';
+    questionCard.offsetHeight;
+    questionCard.style.animation = null;
+
+    questionIllustration.innerHTML = ICONS[q.icon] || '';
     questionText.textContent = q.name;
-    
+
     const options = [q.correct, ...q.wrong];
     for (let i = options.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [options[i], options[j]] = [options[j], options[i]];
     }
-    
+
     optionsContainer.innerHTML = '';
     options.forEach(opt => {
       const btn = document.createElement('button');
@@ -503,20 +1030,21 @@
   function handleAnswer(btn, chosen, correct) {
     if (answered) return;
     answered = true;
-    
+
     const allBtns = optionsContainer.querySelectorAll('.option-btn');
     allBtns.forEach(b => b.classList.add('disabled'));
-    
+
     if (chosen === correct) {
       btn.classList.add('correct');
       soundCorrect();
-      
-      // Маленький салют прямо над кнопкой при правильном ответе
+
       const rect = btn.getBoundingClientRect();
-      createFirework(rect.left + rect.width / 2, rect.top + rect.height / 2, ['#f5c542', '#ffffff', '#2e8b57']);
+      createFirework(rect.left + rect.width / 2, rect.top + rect.height / 2, ['#ffd166', '#ffffff', '#34d399']);
 
       stars++;
       totalStars++;
+      updateStarsUI();
+
       const lights = document.querySelectorAll('.tree-light');
       const unlit = Array.from(lights).filter(l => !l.classList.contains('on'));
       if (unlit.length > 0) {
@@ -530,7 +1058,7 @@
         if (b.textContent === correct) b.classList.add('correct');
       });
     }
-    
+
     setTimeout(() => {
       currentQuestion++;
       if (currentQuestion >= LEVELS[currentLevel].questions.length) {
@@ -538,17 +1066,15 @@
       } else {
         loadQuestion();
       }
-    }, 1500);
+    }, 1350);
   }
 
   function showLevelOverlay() {
     levelOverlayTitle.textContent = 'Уровень пройден!';
-    levelOverlaySub.textContent = `Ты зажёг ${stars} звёзд`;
+    levelOverlaySub.textContent = `Ты зажёг ${stars} из 10 огоньков на ёлке`;
     levelOverlay.classList.add('show');
-    
-    if (currentLevel === LEVELS.length - 1) {
-      nextLevelBtn.textContent = 'Зажечь ёлку!';
-    }
+
+    nextLevelBtn.textContent = currentLevel === LEVELS.length - 1 ? 'Зажечь ёлку!' : 'Следующий уровень';
   }
 
   function startLevel(levelIndex) {
@@ -557,9 +1083,9 @@
     stars = 0;
     levelLabel.textContent = LEVELS[currentLevel].name;
     levelOverlay.classList.remove('show');
-    
+
     document.querySelectorAll('.tree-light').forEach(l => l.classList.remove('on'));
-    
+    updateStarsUI();
     loadQuestion();
   }
 
@@ -568,7 +1094,7 @@
     totalStars = 0;
     startOverlay.classList.remove('show');
     finalOverlay.classList.remove('show');
-    document.getElementById('fireworks-container').innerHTML = ''; // Очищаем фейерверк при перезапуске
+    document.getElementById('fireworks-container').innerHTML = '';
     startLevel(0);
   }
 
@@ -583,13 +1109,13 @@
     if (currentLevel < LEVELS.length - 1) {
       startLevel(currentLevel + 1);
     } else {
-      // ФИНАЛ
       document.querySelectorAll('.tree-light').forEach(l => l.classList.add('on'));
+      treeTopStar.classList.add('on');
+      finalStatsSub.textContent = `Всего зажжено огоньков: ${totalStars} из 30`;
       finalOverlay.classList.add('show');
-      
-      // Запускаем фейерверк
+
       launchFinaleFireworks();
-      setTimeout(launchFinaleFireworks, 2500);
+      setTimeout(launchFinaleFireworks, 2200);
     }
   });
 
@@ -597,6 +1123,52 @@
     finalOverlay.classList.remove('show');
     startGame();
   });
+
+  /* Анимация падающего снега на Canvas */
+  (function initSnow() {
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const flakes = Array.from({ length: 55 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: 1.5 + Math.random() * 2.8,
+      speedY: 0.4 + Math.random() * 0.9,
+      drift: (Math.random() - 0.5) * 0.4,
+      opacity: 0.35 + Math.random() * 0.55
+    }));
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, width, height);
+      for (const f of flakes) {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+        ctx.fill();
+
+        f.y += f.speedY;
+        f.x += f.drift;
+
+        if (f.y > height + 5) {
+          f.y = -5;
+          f.x = Math.random() * width;
+        }
+        if (f.x > width + 5) f.x = -5;
+        if (f.x < -5) f.x = width + 5;
+      }
+      requestAnimationFrame(drawSnow);
+    }
+    drawSnow();
+  })();
+
+  initStarDots();
 </script>
 </body>
 </html>
